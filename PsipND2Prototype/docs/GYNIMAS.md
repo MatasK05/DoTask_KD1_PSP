@@ -74,10 +74,10 @@ Naudok `Ctrl+N` klasei, `Ctrl+Shift+F` tekstui, `Ctrl+B` metodo aprašui. Keliai
 | Kur nustatoma nuosavybė? | `src/main/java/lt/dotask/application/DemoContextResolver.java`, `resolve` | Dvi fiksuotos erdvės / naudotojo poros; nežinoma reikšmė atmetama |
 | Kur transakcija? | `src/main/java/lt/dotask/application/PlanningApplicationService.java`, `recalculate` | `@Transactional`, konteksto užraktas, skaičiavimas ir pakeitimas |
 | Kur eilė? | `src/main/java/lt/dotask/domain/TaskComparators.java`, `deadlineFirst`, `priorityFirst` | Aiškus prioritetų svoris, galutinė ID tvarka |
-| Kur skirstomos minutės? | `src/main/java/lt/dotask/domain/SchedulingService.java`, `calculate` | Užduočių, langų ir tarpų ciklai, keturių dydžių minimumas |
-| Kur paruošiamas laikas? | Tas pats failas, `normalize`, `roundUp` | Sujungimas, nukirpimas, vidurnaktis, 15 min. riba |
-| Kodėl svarbios abi pertraukos pusės? | Tas pats failas, `freeGaps` | Esama sesija blokuoja laiką ir prieš save, ir po savęs |
-| Kur tikrinamas rezultatas? | Tas pats failas, `validateResult` | Minučių sumos, ribos, pertraukos, terminai, dienos limitai |
+| Kur skirstomos minutės? | `domain/SchedulingService.java`, `calculate` ir `scheduleTask`; `domain/PlanningCalendar.java`, `bookNextGap` ir `sessionMinutes` | Užduočių eilė, ankstyviausias laisvas tarpas ir keturi sesijos trukmės apribojimai |
+| Kur paruošiamas laikas? | `domain/TimeWindow.java`, `dailyWindows` ir `roundUp` | Nukirpimas, sujungimas, dalijimas ties Vilniaus vidurnakčiu ir apvalinimas |
+| Kodėl svarbios abi pertraukos pusės? | `domain/PlanningCalendar.java`, `reserve` ir `block` | Aplink sesiją paliekamos pertraukos, o tinkamos laisvo tarpo dalys grąžinamos į kalendorių |
+| Kur tikrinamas rezultatas? | `domain/PlanResultValidator.java`, `validate` | Minučių sumos, ribos, pertraukos, terminai ir bendras dienos limitas |
 | Kur SQL filtras? | `src/main/java/lt/dotask/persistence/PlanningRepository.java`, `task`, `updateTask`, `deleteTask` | `id` kartu su `tenant_id` ir `owner_user_id` |
 | Kur keičiamas visas grafikas? | Tas pats failas, `replaceSchedule` | Šalinimas ir įterpimas toje pačioje taikomosios paslaugos transakcijoje |
 | Kur demo duomenys? | `src/main/java/lt/dotask/application/DemoFixtures.java`, `tasks`, `availability` | Fiksuotos spalio datos, ID ir skirtingos erdvės |

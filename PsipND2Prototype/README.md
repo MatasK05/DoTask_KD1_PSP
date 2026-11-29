@@ -2,7 +2,7 @@
 
 DoTask iš užduočių, terminų, prioritetų ir laisvo laiko apskaičiuoja darbo sesijas bei nesuplanuotas minutes. Naudojamas deterministinis Java algoritmas; programoje nėra AI paslaugos ar API rakto.
 
-[Gynimo gidas](docs/GYNIMAS.md) · [Schema (PNG)](docs/SCHEMA.png) · [Patikrų rezultatai](docs/AUDITAS.md)
+[Gynimo gidas](docs/GYNIMAS.md) · [Gynimo repeticija su kodo eilutėmis (PDF)](defense%20for%20dummies.pdf) · [Schema (PNG)](docs/SCHEMA.png) · [Patikrų rezultatai](docs/AUDITAS.md)
 
 ## Paleidimas
 
@@ -95,7 +95,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
 .\mvnw.cmd clean verify
 ```
 
-`clean verify` vykdo **26 branduolio ir 15 integracinių testų (41 iš viso)**, įskaitant tikrą saugojimą, transakcijos atšaukimą ir klientų izoliaciją. Vien `test` komanda integracinių `*IT` nevykdo. Faktiniai paleidimai, skaičiai ir apribojimai pateikti [audite](docs/AUDITAS.md); praleistas testas nelaikomas sėkmingu.
+`clean verify` vykdo **39 branduolio ir 37 integracinių testų atvejus (76 iš viso)**, įskaitant grafiko išsaugojimą, transakcijos atšaukimą ir klientų izoliaciją. Parametrizuotame teste kiekvienas įvesties rinkinys skaičiuojamas atskirai. Vien `test` komanda integracinių `*IT` nevykdo. [Audite](docs/AUDITAS.md) pateikti ankstesnės versijos rezultatai.
 
 Ataskaitos: `target/surefire-reports` ir `target/failsafe-reports`. Testai automatiškai įjungia `test` profilį. `TestDatabaseGuard` leidžia tik bazę `dotask_test`. Nenustačius `TEST_DB_*`, jie veikia su H2 atmintyje; tai papildoma alternatyva, **ne PostgreSQL elgesio įrodymas**. Pilnai patikrai naudokite aukščiau pateiktą PostgreSQL konfigūraciją.
 
