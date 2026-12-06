@@ -2,6 +2,7 @@ package lt.dotask.application;
 
 import lt.dotask.domain.PlanningSettings;
 import lt.dotask.domain.SchedulingService;
+import lt.dotask.domain.ValidationException;
 import lt.dotask.persistence.PlanningRepository;
 import lt.dotask.persistence.WorkspaceRepository;
 import lt.dotask.persistence.WorkspaceRepository.Space;
@@ -24,8 +25,13 @@ public class WorkspaceService {
     }
 
     public Space membership(long userId, String key) {
+        return membership(userId, key, false);
+    }
+
+    public Space membership(long userId, String key, boolean forPlanEdit) {
         if (key == null || key.isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "X-Workspace: pasirinkite darbo erdvę.");
-        return workspaces.membership(userId, key).orElseThrow(() ->
+        var space = forPlanEdit ? workspaces.lockMembership(userId, key) : workspaces.membership(userId, key);
+        return space.orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.FORBIDDEN, "Neturite prieigos prie šios darbo erdvės."));
     }
 
@@ -33,12 +39,24 @@ public class WorkspaceService {
         // Abu klientai tą pačią paskyrą gali atidaryti vienu metu.
         String username = workspaces.lockAccount(userId);
         String key = "asmenine-" + userId;
-        return workspaces.membership(userId, key).orElseGet(() -> {
-            var context = workspaces.createPersonal(userId, username, key);
-            planning.createContext(context);
-            workspaces.add(context, "OWNER");
-            return new Space(context.tenantId(), key, context.name(), "OWNER");
-        });
+        return workspaces.membership(userId, key).orElseGet(() -> createOwnedSpace(
+                new DemoContext(key, username + " · asmeninė erdvė", workspaces.nextWorkspaceId(), userId)));
+    }
+
+    public Space createSpace(long userId, String input) {
+        String name = input == null ? "" : input.strip();
+        if (name.isEmpty() || name.codePointCount(0, name.length()) > 100 || name.indexOf(0) >= 0) {
+            throw new ValidationException("Įrašykite erdvės pavadinimą (1–100 simbolių).");
+        }
+        long id = workspaces.nextWorkspaceId();
+        return createOwnedSpace(new DemoContext("erdve-" + id, name, id, userId));
+    }
+
+    private Space createOwnedSpace(DemoContext context) {
+        workspaces.insertWorkspace(context, context.userId());
+        planning.createContext(context);
+        workspaces.add(context, "OWNER");
+        return new Space(context.tenantId(), context.key(), context.name(), "OWNER", context.userId(), false);
     }
 
     // Teisę keisti erdvę lemia dabartinė narystė DB, todėl ją tikriname ir turint galiojantį žetoną.
@@ -55,9 +73,9 @@ public class WorkspaceService {
         workspaces.updateSettings(actor.tenantId(), settings);
     }
 
-    public List<WorkspaceRepository.Member> members(DemoContext actor) {
-        requireOwner(actor);
-        return workspaces.members(actor.tenantId());
+    @Transactional(readOnly = true)
+    public List<WorkspaceRepository.Member> members(long userId, String key) {
+        return workspaces.members(membership(userId, key).tenantId());
     }
 
     public void addMember(DemoContext actor, String username) {
@@ -68,6 +86,7 @@ public class WorkspaceService {
         var context = space.context(userId);
         if (!planning.contextExists(context)) planning.createContext(context);
         workspaces.add(context, "MEMBER");
+        workspaces.membersChanged(space.tenantId());
     }
 
     public void removeMember(DemoContext actor, long userId) {
@@ -75,5 +94,15 @@ public class WorkspaceService {
         if (workspaces.removeMember(actor.tenantId(), userId) == 0) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Šalinama narystė nerasta.");
         }
+        workspaces.membersChanged(actor.tenantId());
+    }
+
+    public void setEditPermission(DemoContext actor, long memberId, boolean allowed) {
+        Space space = requireOwner(actor);
+        if (!space.hasSharedPlan()) throw new ValidationException("Šioje erdvėje naudojami asmeniniai planai.");
+        if (workspaces.setEditPermission(space.tenantId(), memberId, allowed) == 0) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Erdvės narys nerastas.");
+        }
+        workspaces.membersChanged(space.tenantId());
     }
 }

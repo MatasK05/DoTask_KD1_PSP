@@ -15,11 +15,13 @@
         android:accessibilityLiveRegion="polite" android:textColor="#FFF1CB" android:visibility="gone"/>
     <ScrollView android:id="@+id/scroll" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
         android:saveEnabled="false">
-        <LinearLayout style="@style/Column">
+        <LinearLayout style="@style/Column" android:paddingBottom="22dp">
             <LinearLayout android:id="@+id/login_panel" style="@style/Column">
                 <TextView style="@style/Section" android:text="Paskyra"/>
-                <EditText android:id="@+id/username" style="@style/Field" android:hint="Prisijungimo vardas" android:inputType="textVisiblePassword"/>
-                <EditText android:id="@+id/password" style="@style/Field" android:hint="Slaptažodis" android:inputType="textPassword"/>
+                <TextView style="@style/FieldLabel" android:text="Prisijungimo vardas" android:labelFor="@id/username"/>
+                <EditText android:id="@+id/username" style="@style/Field" android:inputType="textVisiblePassword"/>
+                <TextView style="@style/FieldLabel" android:text="Slaptažodis" android:labelFor="@id/password"/>
+                <EditText android:id="@+id/password" style="@style/Field" android:inputType="textPassword"/>
                 <Button android:id="@+id/login" style="@style/Action" android:text="Prisijungti"/>
                 <Button android:id="@+id/register" style="@style/Action" android:text="Registruotis" android:background="@drawable/paper" android:textColor="#FFF1CB"/>
             </LinearLayout>
@@ -29,11 +31,19 @@
                     android:textColor="#FFF1CB" android:textSize="16sp" android:padding="16dp"/>
                 <Button android:id="@+id/workspaces" style="@style/Action" android:text="Pasirinkti erdvę"
                     android:background="@drawable/paper" android:textColor="#F3D690" android:gravity="start|center_vertical"/>
-                <Button android:id="@+id/personal_space" style="@style/Action" android:text="Sukurti savo erdvę" android:visibility="gone"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+                    <Button android:id="@+id/plan_view" style="@style/SpaceAction" android:text="Erdvės planas"
+                        android:layout_marginEnd="8dp" android:visibility="gone"/>
+                    <Button android:id="@+id/members" style="@style/SpaceAction" android:text="Erdvės nariai" android:visibility="gone"/>
+                </LinearLayout>
+                <TextView android:id="@+id/read_only" style="@style/Caption" android:layout_marginTop="10dp"
+                    android:text="Erdvės planą galite tik peržiūrėti." android:visibility="gone"/>
+                <Button android:id="@+id/new_space" style="@style/Action" android:text="Nauja erdvė" android:visibility="gone"/>
+                <Button android:id="@+id/personal_space" style="@style/Action" android:text="Sukurti asmeninę erdvę" android:visibility="gone"/>
             </LinearLayout>
             <LinearLayout android:id="@+id/planning_panel" style="@style/Column" android:visibility="gone">
                 <LinearLayout android:id="@+id/tasks_page" style="@style/Column">
-                <TextView style="@style/PageTitle" android:text="Mano užduotys"/>
+                <TextView android:id="@+id/task_heading" style="@style/PageTitle" android:text="Mano užduotys"/>
                 <Button android:id="@+id/new_task" style="@style/Action" android:text="Nauja užduotis"/>
                 <LinearLayout android:id="@+id/task_list" style="@style/Column"/>
                 </LinearLayout>
@@ -45,12 +55,14 @@
                 <LinearLayout android:id="@+id/sessions" style="@style/Column"/>
                 <TextView android:id="@+id/balance_heading" style="@style/Section" android:text="Nesuplanuotas darbas"/>
                 <LinearLayout android:id="@+id/balances" style="@style/Column"/>
-                <TextView style="@style/Section" android:text="Automatinis planavimas"/>
-                <TextView style="@style/Caption" android:text="Planavimo pradžia (Vilniaus laiku)" android:labelFor="@id/start"/>
-                <EditText android:id="@+id/start" style="@style/Field" android:hint="Pradžia (MMMM-mm-ddTvv:mm)" android:text="2026-10-05T18:00" android:inputType="textVisiblePassword"/>
-                <TextView style="@style/Caption" android:text="Laikotarpis dienomis" android:layout_marginTop="8dp" android:labelFor="@id/days"/>
-                <EditText android:id="@+id/days" style="@style/Field" android:hint="Dienų skaičius" android:text="3" android:inputType="number"/>
-                <Button android:id="@+id/plan" style="@style/Action" android:text="Perskaičiuoti"/>
+                <LinearLayout android:id="@+id/plan_form" style="@style/Column">
+                    <TextView style="@style/Section" android:text="Automatinis planavimas"/>
+                    <TextView style="@style/FieldLabel" android:text="Planavimo pradžia (Vilniaus laiku)" android:labelFor="@id/start"/>
+                    <EditText android:id="@+id/start" style="@style/Field" android:hint="2026-10-05T18:00" android:text="2026-10-05T18:00" android:inputType="textVisiblePassword"/>
+                    <TextView style="@style/FieldLabel" android:text="Laikotarpis dienomis" android:labelFor="@id/days"/>
+                    <EditText android:id="@+id/days" style="@style/Field" android:text="3" android:inputType="number"/>
+                    <Button android:id="@+id/plan" style="@style/Action" android:text="Perskaičiuoti"/>
+                </LinearLayout>
                 <TextView style="@style/Section" android:text="Laisvas laikas"/>
                 <Button android:id="@+id/new_interval" style="@style/Action" android:text="Naujas laisvas laikas"/>
                 <LinearLayout android:id="@+id/interval_list" style="@style/Column"/>

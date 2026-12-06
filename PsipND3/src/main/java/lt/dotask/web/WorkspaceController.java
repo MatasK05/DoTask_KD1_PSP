@@ -26,6 +26,12 @@ public class WorkspaceController {
     @GetMapping("/workspaces")
     public List<WorkspaceRepository.Space> spaces() { return repository.spaces(access.userId()); }
 
+    @PostMapping("/workspaces")
+    @ResponseStatus(HttpStatus.CREATED)
+    public WorkspaceRepository.Space createSpace(@RequestBody NewSpace input) {
+        return service.createSpace(access.userId(), input.name());
+    }
+
     @PutMapping("/workspaces/personal")
     public WorkspaceRepository.Space personalSpace() { return service.personalSpace(access.userId()); }
 
@@ -37,7 +43,7 @@ public class WorkspaceController {
 
     @GetMapping("/members")
     public List<WorkspaceRepository.Member> members(@RequestHeader(value = "X-Workspace", required = false) String key) {
-        return service.members(access.resolve(key));
+        return service.members(access.userId(), key);
     }
 
     @PostMapping("/members")
@@ -52,6 +58,15 @@ public class WorkspaceController {
         service.removeMember(access.resolve(key), id);
     }
 
+    @PutMapping("/members/{id}/permission")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void permission(@RequestHeader(value = "X-Workspace", required = false) String key,
+                           @PathVariable long id, @Valid @RequestBody EditPermission input) {
+        service.setEditPermission(access.resolve(key), id, input.canEditPlan());
+    }
+
     public record Limits(@NotNull Integer sessionMaxMinutes, @NotNull Integer breakMinutes, @NotNull Integer dailyLimitMinutes) { }
     public record Member(String username) { }
+    public record EditPermission(@NotNull Boolean canEditPlan) { }
+    public record NewSpace(String name) { }
 }

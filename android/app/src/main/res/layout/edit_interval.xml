@@ -1,4 +1,6 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/Column" android:paddingHorizontal="20dp">
-    <EditText android:id="@+id/from" style="@style/Field" android:inputType="textVisiblePassword" android:hint="Pradžia, pvz. 2026-10-05T18:00"/>
-    <EditText android:id="@+id/until" style="@style/Field" android:inputType="textVisiblePassword" android:hint="Pabaiga, pvz. 2026-10-05T21:30"/>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/DialogFields">
+    <TextView style="@style/FieldLabel" android:text="Pradžia (Vilniaus laiku)" android:labelFor="@id/from"/>
+    <EditText android:id="@+id/from" style="@style/Field" android:inputType="textVisiblePassword" android:hint="Pvz., 2026-10-05T18:00"/>
+    <TextView style="@style/FieldLabel" android:text="Pabaiga (Vilniaus laiku)" android:labelFor="@id/until"/>
+    <EditText android:id="@+id/until" style="@style/Field" android:inputType="textVisiblePassword" android:hint="Pvz., 2026-10-05T21:30"/>
 </LinearLayout>

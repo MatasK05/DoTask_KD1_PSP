@@ -1,18 +1,18 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:layout_marginTop="6dp" android:background="@drawable/task_card"
-    android:gravity="center_vertical" android:minHeight="64dp" android:padding="12dp">
+    android:layout_marginTop="10dp" android:background="@drawable/task_card"
+    android:gravity="center_vertical" android:minHeight="72dp" android:padding="14dp">
     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
         android:layout_weight="1" android:orientation="vertical">
         <TextView android:id="@+id/card_detail" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:textColor="#654E37"
             android:textSize="13sp" android:fontFamily="sans-serif-medium"/>
         <TextView android:id="@+id/card_title" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="2dp"
+            android:layout_height="wrap_content" android:layout_marginTop="5dp"
             android:textSize="17sp" android:textStyle="bold" android:textColor="#302318"/>
     </LinearLayout>
     <TextView android:id="@+id/card_value" android:layout_width="wrap_content"
-        android:layout_height="wrap_content" android:layout_marginStart="8dp"
+        android:layout_height="wrap_content" android:layout_marginStart="12dp"
         android:background="@drawable/minutes_badge" android:textColor="#573715"
         android:paddingHorizontal="8dp" android:paddingVertical="4dp"
         android:textSize="13sp" android:fontFamily="sans-serif-medium"/>

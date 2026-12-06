@@ -1,0 +1,4 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/DialogFields">
+    <TextView android:id="@+id/name_label" style="@style/FieldLabel" android:labelFor="@id/entry_name"/>
+    <EditText android:id="@+id/entry_name" style="@style/Field" android:inputType="text"/>
+</LinearLayout>

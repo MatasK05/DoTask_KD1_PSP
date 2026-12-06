@@ -11,11 +11,12 @@ import retrofit2.converter.gson.GsonConverterFactory;
 final class ServerConnection {
     private static final OkHttpClient HTTP = new OkHttpClient();
 
-    static DoTaskApi api(String token, String workspace) {
+    static DoTaskApi api(String token, String workspace, boolean personalPlan) {
         var client = HTTP.newBuilder().addInterceptor(chain -> {
             var request = chain.request().newBuilder();
             if (token != null) request.header("Authorization", "Bearer " + token);
             if (workspace != null) request.header("X-Workspace", workspace);
+            if (personalPlan) request.header("X-Plan-View", "personal");
             return chain.proceed(request.build());
         }).build();
         return new Retrofit.Builder().baseUrl(BuildConfig.API_BASE_URL).client(client)

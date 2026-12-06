@@ -71,3 +71,13 @@ CREATE TABLE IF NOT EXISTS workspace_member (
     PRIMARY KEY (tenant_id, user_id),
     FOREIGN KEY (tenant_id, user_id) REFERENCES demo_context(tenant_id, user_id)
 );
+
+ALTER TABLE workspace_member ADD COLUMN IF NOT EXISTS can_edit_plan BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE workspace ADD COLUMN IF NOT EXISTS plan_owner_id BIGINT REFERENCES app_account(id);
+ALTER TABLE workspace ADD COLUMN IF NOT EXISTS member_version BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE demo_context ADD COLUMN IF NOT EXISTS plan_version BIGINT NOT NULL DEFAULT 0;
+-- Anksčiau sukurtos naudotojų erdvės jau turi savininko užduotis ir išsaugotą grafiką.
+UPDATE workspace w SET plan_owner_id = m.user_id
+FROM workspace_member m
+WHERE w.id = m.tenant_id AND m.role = 'OWNER' AND w.plan_owner_id IS NULL
+  AND w.workspace_key ~ '^(asmenine|erdve)-[0-9]+$';

@@ -1,7 +1,12 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/Column" android:paddingHorizontal="20dp">
-    <EditText android:id="@+id/title" style="@style/Field" android:inputType="textCapSentences" android:hint="Pavadinimas" android:maxLength="200"/>
-    <EditText android:id="@+id/deadline" style="@style/Field" android:inputType="textVisiblePassword" android:hint="Terminas, pvz. 2026-10-07T21:30"/>
-    <EditText android:id="@+id/minutes" style="@style/Field" android:inputType="number" android:hint="Likusi trukmė, min."/>
-    <Spinner android:id="@+id/priority" android:contentDescription="Prioritetas" android:layout_width="match_parent" android:layout_height="48dp"/>
-    <CheckBox android:id="@+id/done" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Atlikta"/>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/DialogFields">
+    <TextView style="@style/FieldLabel" android:text="Pavadinimas" android:labelFor="@id/title"/>
+    <EditText android:id="@+id/title" style="@style/Field" android:inputType="textCapSentences" android:maxLength="200"/>
+    <TextView style="@style/FieldLabel" android:text="Terminas (Vilniaus laiku)" android:labelFor="@id/deadline"/>
+    <EditText android:id="@+id/deadline" style="@style/Field" android:inputType="textVisiblePassword" android:hint="Pvz., 2026-10-07T21:30"/>
+    <TextView style="@style/FieldLabel" android:text="Likusi trukmė, min." android:labelFor="@id/minutes"/>
+    <EditText android:id="@+id/minutes" style="@style/Field" android:inputType="number"/>
+    <TextView style="@style/FieldLabel" android:text="Prioritetas" android:labelFor="@id/priority"/>
+    <Spinner android:id="@+id/priority" android:layout_width="match_parent" android:layout_height="52dp"/>
+    <CheckBox android:id="@+id/done" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:minHeight="48dp" android:layout_marginTop="8dp" android:text="Atlikta"/>
 </LinearLayout>

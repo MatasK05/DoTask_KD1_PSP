@@ -122,7 +122,7 @@ public class PlanningRepository {
     }
 
     public void markStale(DemoContext context) {
-        jdbc.update("UPDATE demo_context SET stale=TRUE WHERE tenant_id=? AND user_id=?", context.tenantId(), context.userId());
+        jdbc.update("UPDATE demo_context SET stale=TRUE,plan_version=plan_version+1 WHERE tenant_id=? AND user_id=?", context.tenantId(), context.userId());
     }
 
     public SavedSchedule schedule(DemoContext context) {
@@ -144,7 +144,7 @@ public class PlanningRepository {
             jdbc.update("INSERT INTO unscheduled_work(tenant_id,owner_user_id,task_id,minutes,reasons) VALUES (?,?,?,?,?)",
                     context.tenantId(), context.userId(), value.taskId(), value.minutes(), String.join("\n", value.reasons()));
         }
-        jdbc.update("UPDATE demo_context SET planning_start=?,horizon_days=?,stale=FALSE WHERE tenant_id=? AND user_id=?",
+        jdbc.update("UPDATE demo_context SET planning_start=?,horizon_days=?,stale=FALSE,plan_version=plan_version+1 WHERE tenant_id=? AND user_id=?",
                 offset(planningStart), horizonDays, context.tenantId(), context.userId());
     }
 

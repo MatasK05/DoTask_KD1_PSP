@@ -9,49 +9,73 @@
   <script src="/app.js" defer></script>
 </head>
 <body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="brand"><img src="/assets/notebook.png" alt="">DoTask</div>
+    <nav id="site-nav" aria-label="Pagrindinis meniu" hidden>
+      <button type="button" data-target="tasks">Užduotys</button>
+      <button type="button" data-target="agenda">Darbotvarkė</button>
+      <button type="button" data-target="space">Erdvė</button>
+    </nav>
+    <div id="profile" hidden>
+      <span class="avatar" id="initial" aria-hidden="true"></span>
+      <div class="profile-text"><strong id="identity"></strong><small id="current-space"></small></div>
+    </div>
+  </div>
+</header>
 <main>
-  <header class="brand"><img src="/assets/notebook.png" alt=""> DoTask</header>
   <p id="message" role="status" aria-live="polite"></p>
-  <section id="sign-in">
-    <h1>Paskyra</h1>
-    <form id="auth-form">
-      <label>Prisijungimo vardas<input id="username" autocomplete="username" required maxlength="60"></label>
-      <label>Slaptažodis<input id="password" type="password" autocomplete="current-password" required></label>
-      <button type="submit" value="login">Prisijungti</button>
-      <button type="submit" value="register">Registruotis</button>
-    </form>
+  <section id="sign-in" aria-labelledby="login-heading">
+    <div class="desk-art" aria-hidden="true">
+      <div class="notebook">
+        <div class="cover-label"><img src="/assets/notebook.png" alt=""><b>DoTask</b><span>Darbų planuoklis</span></div>
+      </div>
+    </div>
+    <div class="sign-in-fields">
+      <h1 id="login-heading">Jūsų darbo erdvė</h1>
+      <form id="auth-form">
+        <label>Prisijungimo vardas<input id="username" autocomplete="username" required maxlength="60"></label>
+        <label>Slaptažodis<input id="password" type="password" autocomplete="current-password" required></label>
+        <div class="auth-actions">
+          <button type="submit" value="login">Prisijungti <span aria-hidden="true">→</span></button>
+          <button type="submit" value="register" class="secondary">Registruotis</button>
+        </div>
+      </form>
+    </div>
   </section>
   <section id="account" hidden>
-    <h2>Darbo erdvė</h2>
-    <p id="identity"></p>
-    <label id="space-choice" hidden>Pasirinkite erdvę<select id="context" aria-label="Darbo erdvė"></select></label>
-    <button id="personal-space" type="button">Sukurti savo erdvę</button>
-    <button id="reload-spaces" type="button">Atnaujinti erdves</button>
-    <button id="logout" type="button">Atsijungti</button>
+    <h1>Darbo erdvė</h1>
+    <div class="panel space-controls">
+      <label id="space-choice" hidden>Pasirinkite erdvę<select id="context" aria-label="Darbo erdvė"></select></label>
+      <div class="actions">
+        <button id="new-space" type="button">Nauja erdvė</button>
+        <button id="personal-space" class="secondary" type="button">Mano asmeninė erdvė</button>
+        <button id="reload-spaces" class="secondary" type="button">Atnaujinti erdves</button>
+        <button id="logout" class="quiet" type="button">Atsijungti</button>
+      </div>
+    </div>
+    <dialog id="space-dialog" aria-labelledby="space-heading">
+      <h2 id="space-heading">Nauja erdvė</h2>
+      <p id="space-error" role="alert"></p>
+      <form id="space-form">
+        <label>Erdvės pavadinimas<input id="space-name" required maxlength="100" autofocus></label>
+        <div class="actions">
+          <button type="submit">Sukurti erdvę</button>
+          <button id="cancel-space" class="secondary" type="button">Atšaukti</button>
+        </div>
+      </form>
+    </dialog>
   </section>
   <div id="workspace" hidden>
-  <section data-page="space">
-    <h2>Planavimo nustatymai</h2>
-    <p id="settings"></p>
-    <form id="settings-form" hidden>
-      <label>Sesija, min.<input id="session-max" type="number" step="15" min="15" required></label>
-      <label>Pertrauka, min.<input id="break" type="number" step="15" min="0" required></label>
-      <label>Dienos limitas, min.<input id="daily-limit" type="number" step="15" min="15" required></label>
-      <button>Išsaugoti nustatymus</button>
-    </form>
-    <button id="reset" type="button" hidden>Atkurti savo demo pavyzdį</button>
-  </section>
-  <section data-page="space" id="membership" hidden>
-    <h2>Erdvės nariai</h2>
-    <form id="member-form">
-      <label>Registruotas vardas<input id="member-name" required></label>
-      <button>Pridėti narį</button>
-    </form>
-    <table><thead><tr><th>Paskyra</th><th>Rolė</th><th>Veiksmai</th></tr></thead><tbody id="members"></tbody></table>
-  </section>
+  <div class="plan-controls" id="plan-controls" hidden>
+    <label>Rodomas planas<select id="plan-view"><option value="workspace">Erdvės planas</option><option value="personal">Mano asmeninis planas</option></select></label>
+    <span id="plan-access"></span>
+  </div>
   <section data-page="tasks" aria-labelledby="task-heading">
-    <h1 id="task-heading">Mano užduotys</h1>
-    <button id="new-task" type="button">＋ Nauja užduotis</button>
+    <header class="page-head">
+      <div><h1 id="task-heading">Mano užduotys</h1><p id="today-label" class="subtitle"></p></div>
+      <button id="new-task" type="button"><span aria-hidden="true">＋</span> Nauja užduotis</button>
+    </header>
     <dialog id="task-dialog" aria-labelledby="editor-heading"><h2 id="editor-heading">Nauja užduotis</h2>
     <p id="editor-error" role="alert"></p>
     <form id="task-form">
@@ -61,51 +85,86 @@
       <label>Prioritetas<select id="priority"><option value="LOW">Žemas</option><option value="MEDIUM" selected>Vidutinis</option><option value="HIGH">Aukštas</option></select></label>
       <label>Liko darbo, min.<input id="remaining" type="number" value="60" step="15" required></label>
       <label class="checkbox"><input id="done" type="checkbox"> Atlikta</label>
-      <div><button type="submit">Išsaugoti užduotį</button> <button id="cancel-task" type="button">Uždaryti</button></div>
+      <div><button type="submit">Išsaugoti užduotį</button> <button id="cancel-task" class="secondary" type="button">Uždaryti</button></div>
     </form>
     <p class="hint">Neatliktai užduočiai reikia teigiamo 15 min. kartotinio. Atliktai galima nurodyti 0; ji neplanuojama.</p>
     </dialog>
-    <div id="tasks"></div>
+    <div class="board-layout">
+      <div id="tasks"></div>
+      <aside class="session-preview" aria-labelledby="preview-title">
+        <div class="preview-head"><h2 id="preview-title">Darbo sesijos</h2></div>
+        <div class="preview-body">
+          <p id="preview-note"></p>
+          <ol id="preview-sessions"></ol>
+          <button type="button" class="text-action" id="open-agenda">Atverti darbotvarkę <span aria-hidden="true">→</span></button>
+        </div>
+      </aside>
+    </div>
   </section>
   <section data-page="agenda" aria-labelledby="schedule-heading">
-    <h1 id="schedule-heading">Darbo grafikas</h1>
-    <p id="schedule-state"></p>
-    <div class="table-wrap"><table><thead><tr><th>Užduotis</th><th>Pradžia</th><th>Pabaiga</th><th>Darbo min.</th></tr></thead><tbody id="sessions"></tbody></table></div>
-    <h3>Nesuplanuotas darbas</h3>
-    <div class="table-wrap"><table><thead><tr><th>Užduotis</th><th>Nesuplanuota, min.</th><th>Paaiškinimas</th></tr></thead><tbody id="unscheduled"></tbody></table></div>
-    <p class="hint">Dalinis grafikas yra normalus rezultatas. Godžioji strategija negarantuoja optimalaus grafiko; kelios priežastys gali veikti kartu.</p>
+    <header class="page-head">
+      <div><h1 id="schedule-heading">Darbo grafikas</h1><p class="subtitle">Vilniaus laikas</p></div>
+    </header>
+    <div class="agenda-layout">
+      <section class="panel results" aria-labelledby="sessions-heading">
+        <h2 id="sessions-heading">Suplanuotos sesijos</h2>
+        <p id="schedule-state"></p>
+        <div class="table-wrap"><table aria-labelledby="sessions-heading"><thead><tr><th>Užduotis</th><th>Pradžia</th><th>Pabaiga</th><th>Darbo min.</th></tr></thead><tbody id="sessions"></tbody></table></div>
+        <h2 id="balance-heading">Nesuplanuotas darbas</h2>
+        <div class="table-wrap"><table aria-labelledby="balance-heading"><thead><tr><th>Užduotis</th><th>Nesuplanuota, min.</th><th>Paaiškinimas</th></tr></thead><tbody id="unscheduled"></tbody></table></div>
+      </section>
+      <section class="panel planner" id="planner" aria-labelledby="planning-heading">
+        <h2 id="planning-heading">Automatinis planavimas</h2>
+        <form id="plan-form">
+          <label>Planavimo pradžia (Vilniaus laiku)<input id="planning-start" type="datetime-local" value="2026-10-05T18:00" required></label>
+          <label>Laikotarpis dienomis<input id="horizon" type="number" min="1" max="30" value="3" required></label>
+          <button type="submit">Apskaičiuoti / perskaičiuoti</button>
+        </form>
+        <details><summary>Apie skaičiavimą</summary>
+          <p>Pirmojo etapo pavyzdys prasideda 2026-10-05 18:00 ir apima 3 dienas. Rezultatą apskaičiuoja Java algoritmas.</p>
+          <p>Skaičiavimas nekeičia likusio darbo ir nežymi užduočių atliktomis. Jei laiko nepakanka, lentelėje rodomos nesuplanuotos minutės ir priežastys.</p>
+        </details>
+      </section>
+      <section class="panel availability" aria-labelledby="availability-heading">
+        <h2 id="availability-heading">Laisvas laikas</h2>
+        <form id="availability-form">
+          <input id="availability-id" type="hidden">
+          <label>Pradžia (Vilniaus laiku)<input id="available-start" type="datetime-local" required></label>
+          <label>Pabaiga (Vilniaus laiku)<input id="available-end" type="datetime-local" required></label>
+          <div class="actions"><button type="submit">Išsaugoti intervalą</button><button id="cancel-availability" class="secondary" type="button">Naujas intervalas</button></div>
+        </form>
+        <div class="table-wrap"><table aria-labelledby="availability-heading"><thead><tr><th>ID</th><th>Pradžia</th><th>Pabaiga</th><th id="availability-actions">Veiksmai</th></tr></thead><tbody id="availability"></tbody></table></div>
+        <details><summary>Laikrodžio keitimas</summary><p>Dviprasmis ar neegzistuojantis vietinis laikas atmetamas. API leidžia nurodyti aiškų tuo metu galiojantį UTC poslinkį.</p></details>
+      </section>
+      <section class="panel calendar">
+        <h2>Dienos užduotys</h2>
+        <label>Kalendorius <input type="date" id="agenda-date"></label>
+        <div id="agenda-list"></div>
+      </section>
+    </div>
   </section>
-  <section data-page="agenda" aria-labelledby="planning-heading">
-    <h2 id="planning-heading">Automatinis planavimas</h2>
-    <p><strong>Fiksuotas I etapo pavyzdys:</strong> 2026-10-05 18:00, 3 dienos. Rezultatą apskaičiuoja Java algoritmas.</p>
-    <form id="plan-form">
-      <label>Planavimo pradžia (Vilniaus laiku)<input id="planning-start" type="datetime-local" value="2026-10-05T18:00" required></label>
-      <label>Laikotarpis, dienomis<input id="horizon" type="number" min="1" max="30" value="3" required></label>
-      <button type="submit">Apskaičiuoti / perskaičiuoti</button>
-    </form>
-    <p class="hint">Eilė: ankstesnis terminas → aukštesnis prioritetas → mažesnis ID. Skaičiavimas nekeičia likusio darbo ir nežymi užduočių atliktomis.</p>
-  </section>
-  <section data-page="agenda">
-    <h2>Artimiausios dienos</h2>
-    <label>Kalendorius <input type="date" id="agenda-date"></label>
-    <div id="agenda-list"></div>
-  </section>
-  <section data-page="agenda" aria-labelledby="availability-heading">
-    <h2 id="availability-heading">Laisvas laikas</h2>
-    <form id="availability-form">
-      <input id="availability-id" type="hidden">
-      <label>Pradžia (Vilniaus laiku)<input id="available-start" type="datetime-local" required></label>
-      <label>Pabaiga (Vilniaus laiku)<input id="available-end" type="datetime-local" required></label>
-      <div><button type="submit">Išsaugoti intervalą</button> <button id="cancel-availability" type="button">Naujas intervalas</button></div>
-    </form>
-    <p class="hint">Laikrodžio keitimo metu dviprasmis ar neegzistuojantis vietinis laikas atmetamas. API leidžia nurodyti aiškų tuo metu galiojantį UTC poslinkį.</p>
-    <div class="table-wrap"><table><thead><tr><th>ID</th><th>Pradžia</th><th>Pabaiga</th><th>Veiksmai</th></tr></thead><tbody id="availability"></tbody></table></div>
-  </section>
-    <nav aria-label="Pagrindinis meniu">
-      <button data-target="tasks">Užduotys</button>
-      <button data-target="agenda">Darbotvarkė</button>
-      <button data-target="space">Erdvė</button>
-    </nav>
+  <div data-page="space" class="space-grid">
+    <section class="panel">
+      <h2>Planavimo nustatymai</h2>
+      <p id="settings"></p>
+      <form id="settings-form" hidden>
+        <label>Sesija, min.<input id="session-max" type="number" step="15" min="15" required></label>
+        <label>Pertrauka, min.<input id="break" type="number" step="15" min="0" required></label>
+        <label>Dienos limitas, min.<input id="daily-limit" type="number" step="15" min="15" required></label>
+        <button>Išsaugoti nustatymus</button>
+      </form>
+      <button id="reset" class="quiet" type="button" hidden>Atkurti savo demo pavyzdį</button>
+    </section>
+    <section class="panel" id="membership">
+      <h2>Erdvės nariai</h2>
+      <p id="invite-note" class="hint" hidden>Pridėtas narys iškart matys erdvės užduotis ir grafiką. Pažymėkite „Gali redaguoti“, jei norite leisti jam juos keisti.</p>
+      <form id="member-form">
+        <label>Registruotas vardas<input id="member-name" required></label>
+        <button>Pridėti narį</button>
+      </form>
+      <div class="table-wrap"><table aria-label="Erdvės nariai"><thead><tr><th>Paskyra</th><th>Rolė</th><th id="member-permission">Plano teisės</th><th id="member-actions">Veiksmai</th></tr></thead><tbody id="members"></tbody></table></div>
+    </section>
+  </div>
   </div>
 </main>
 </body>

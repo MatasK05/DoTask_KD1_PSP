@@ -41,8 +41,10 @@ final class PlanningView {
             titles.put(task.id(), task.title());
             View card = card(list, task.title(), "Terminas " + DISPLAY.format(Instant.parse(task.deadline())),
                     task.done() ? "Atlikta" : task.remainingMinutes() + " min.");
-            card.setFocusable(true);
-            card.setOnClickListener(v -> edit.accept(task));
+            if (edit != null) {
+                card.setFocusable(true);
+                card.setOnClickListener(v -> edit.accept(task));
+            }
         }
     }
 
@@ -53,8 +55,10 @@ final class PlanningView {
             var start = Instant.parse(interval.start());
             var end = Instant.parse(interval.end());
             View card = card(list, timeRange(start, end), DAY.format(start.atZone(VILNIUS)), minutes(start, end));
-            card.setFocusable(true);
-            card.setOnClickListener(v -> edit.accept(interval));
+            if (edit != null) {
+                card.setFocusable(true);
+                card.setOnClickListener(v -> edit.accept(interval));
+            }
         }
     }
 
@@ -67,9 +71,9 @@ final class PlanningView {
         return row;
     }
 
-    void schedule(Schedule plan) {
+    void schedule(Schedule plan, boolean writable) {
         String notice = "";
-        if (plan.planningStart() == null) notice = "Grafiko dar nėra. Įveskite pradžią ir spauskite „Perskaičiuoti“.";
+        if (plan.planningStart() == null) notice = writable ? "Grafiko dar nėra. Įveskite pradžią ir spauskite „Perskaičiuoti“." : "Erdvės grafikas dar nesudarytas.";
         else if (plan.stale()) notice = "Įvestis pakeista. Rodomas ankstesnis grafikas.";
         else if (plan.sessions().isEmpty()) notice = "Šiuo laikotarpiu darbo sesijų nesuplanuota.";
         clearSchedule(notice);

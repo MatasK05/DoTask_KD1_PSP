@@ -37,10 +37,14 @@ Atverkite [DoTask naršyklėje](http://localhost:8080). Paleidimo būseną rodo 
 Vardai `fakultetas` ir `klubas` priklauso atitinkamų erdvių savininkams. `narys` yra Fakulteto narys ir pradeda su tuščiu asmeniniu sąrašu. Vietinį demonstracinį slaptažodį rasite `.env` eilutėje `DEMO_PASSWORD`. Užregistruotam žmogui taikomas jo pasirinktas slaptažodis.
 
 1. Savininko vardu `fakultetas` atverkite grafiką. Spauskite „Atkurti savo demo pavyzdį“, tada perskaičiuokite nuo **2026-10-05 18:00**, **3 dienas**. Lentelėje yra keturios sesijos.
-2. Atsijunkite. Formoje įveskite naują vardą bei slaptažodį ir spauskite „Registruotis“. Prisijungę naršyklėje arba telefone spauskite „Sukurti savo erdvę“. Atsidarys tuščias jūsų užduočių sąrašas.
-3. Savininko vardu pridėkite registruotą vardą per „Erdvės nariai“. Narys gali atnaujinti erdvių sąrašą arba prisijungti telefone. Abu klientai perskaito jo paties įrašus.
+2. Atsijunkite. Formoje įveskite naują vardą bei slaptažodį ir spauskite „Registruotis“. Prisijungę galite atidaryti savo asmeninę erdvę arba sukurti kelias pavadintas erdves. Naršyklės skiltyje „Erdvė“ arba telefono erdvių pasirinkimo lange spauskite „Nauja erdvė“, įveskite pavadinimą ir spauskite „Sukurti erdvę“. Atsidarys nauja erdvė, kurios savininkas esate jūs.
+3. Savininko vardu atverkite „Erdvės nariai“ ir pridėkite registruotą paskyrą. Prisijungęs narys pasirenka tą pačią erdvę naršyklės sąraše „Pasirinkite erdvę“ arba telefone paspaudęs „keisti erdvę“.
+4. Naudotojo sukurtoje erdvėje pakviestas narys iškart mato savininko užduotis, laisvą laiką ir jau išsaugotą grafiką. Skiltyje „Erdvės nariai“ pažymėkite **„Gali redaguoti“** prie nario vardo, kad jis galėtų keisti užduotis, intervalus ir perskaičiuoti bendrą grafiką. Nuėmus varnelę lieka peržiūra. Narystes ir erdvės nustatymus valdo savininkas.
+5. Pakviestas narys gali perjungti „Erdvės planą“ į „Mano asmeninį planą“. Ten pasiekiami ir jo ankstesni asmeniniai įrašai toje erdvėje. Pradinės mokomosios erdvės „Fakultetas“ ir „Klubas“ naudoja individualius planus paskyrų izoliacijai pademonstruoti.
 
-Gynimo kompiuteryje paleidus Docker, komanda `py -3 scripts/create_showcase.py` paruošia paskyrą `test` ir paprašo jai parinkti slaptažodį. Jos asmeninėje erdvėje bus trys užduotys, du laisvo laiko intervalai ir apskaičiuotas grafikas nuo 2026-10-05 18:00. Jei paskyra jau sukurta, komanda jos duomenis išsaugo.
+Kai telefone ir naršyklėje atvertas tas pats erdvės planas, abu klientai kas 3 sekundes patikrina jo versiją. Pakeitimus jie parsisiunčia automatiškai. Pakeitus užduotį ar laisvą laiką, ankstesnis grafikas pažymimas kaip pasenęs. Vienam redaktoriui paspaudus „Perskaičiuoti“, visi pamato naujas sesijas.
+
+Gynimo kompiuteryje paleidus Docker, komanda `py -3 scripts/create_showcase.py` paruošia paskyrą `test` ir paprašo jai parinkti slaptažodį. Greta spalio pavyzdžių jos erdvėje bus septynios naujos užduotys ir septyni laisvo laiko intervalai gruodžio 9–17 dienomis. Darbotvarkė apskaičiuojama nuo **2026-12-09 09:00 Vilniaus laiku** dešimčiai dienų. Jei paskyra jau sukurta, komanda jos duomenis išsaugo.
 
 Saugiam sustabdymui naudokite `docker compose stop`, tęsimui `docker compose up -d`. `docker compose down` taip pat išsaugo vardinį tomą, jeigu vykdoma be `-v`. Tam pačiam tomui išlaikykite tą patį Compose projekto vardą ir DB rekvizitus. Demo atkūrimas veikia tik dviejose pradinėse savininko porose. Papildomi asmeniniai įrašai sustabdo atkūrimą su HTTP 409. Nustatymus į 120 / 15 / 180 grąžina savininkas per nustatymų formą.
 
