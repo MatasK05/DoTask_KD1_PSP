@@ -1,0 +1,66 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:background="@drawable/agenda_background" android:id="@+id/root" android:orientation="vertical" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:paddingHorizontal="16dp" android:paddingVertical="8dp">
+    <LinearLayout android:background="@drawable/banner" android:gravity="center_vertical"
+        android:paddingHorizontal="14dp" android:layout_width="match_parent" android:layout_height="62dp">
+        <ImageView android:src="@drawable/notebook" android:importantForAccessibility="no"
+            android:layout_width="36dp" android:layout_height="36dp"/>
+        <TextView android:text="DoTask" android:textSize="24sp" android:textStyle="bold" android:textColor="#FFF1CB"
+            android:layout_marginStart="10dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>
+        <Button android:id="@+id/logout" style="@style/Action" android:text="Atsijungti"
+            android:layout_width="wrap_content" android:layout_marginTop="0dp" android:background="@drawable/paper"
+            android:textColor="#FFF1CB" android:visibility="gone"/>
+    </LinearLayout>
+    <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite" android:textColor="#FFF1CB" android:visibility="gone"/>
+    <ScrollView android:id="@+id/scroll" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:saveEnabled="false">
+        <LinearLayout style="@style/Column">
+            <LinearLayout android:id="@+id/login_panel" style="@style/Column">
+                <TextView style="@style/Section" android:text="Paskyra"/>
+                <EditText android:id="@+id/username" style="@style/Field" android:hint="Prisijungimo vardas" android:inputType="textVisiblePassword"/>
+                <EditText android:id="@+id/password" style="@style/Field" android:hint="Slaptažodis" android:inputType="textPassword"/>
+                <Button android:id="@+id/login" style="@style/Action" android:text="Prisijungti"/>
+                <Button android:id="@+id/register" style="@style/Action" android:text="Registruotis" android:background="@drawable/paper" android:textColor="#FFF1CB"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/account_panel" style="@style/Column" android:visibility="gone">
+                <TextView android:id="@+id/no_spaces" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:visibility="gone" android:accessibilityLiveRegion="polite" android:background="@drawable/paper"
+                    android:textColor="#FFF1CB" android:textSize="16sp" android:padding="16dp"/>
+                <Button android:id="@+id/workspaces" style="@style/Action" android:text="Pasirinkti erdvę"
+                    android:background="@drawable/paper" android:textColor="#F3D690" android:gravity="start|center_vertical"/>
+                <Button android:id="@+id/personal_space" style="@style/Action" android:text="Sukurti savo erdvę" android:visibility="gone"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/planning_panel" style="@style/Column" android:visibility="gone">
+                <LinearLayout android:id="@+id/tasks_page" style="@style/Column">
+                <TextView style="@style/PageTitle" android:text="Mano užduotys"/>
+                <Button android:id="@+id/new_task" style="@style/Action" android:text="Nauja užduotis"/>
+                <LinearLayout android:id="@+id/task_list" style="@style/Column"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/agenda_page" style="@style/Column" android:visibility="gone">
+                <TextView style="@style/PageTitle" android:text="Darbo grafikas"/>
+                <TextView style="@style/Caption" android:text="Suplanuotos sesijos · Vilniaus laikas"/>
+                <TextView android:id="@+id/schedule" style="@style/Caption" android:layout_marginTop="8dp"
+                    android:background="@drawable/paper" android:textColor="#F3D690" android:visibility="gone"/>
+                <LinearLayout android:id="@+id/sessions" style="@style/Column"/>
+                <TextView android:id="@+id/balance_heading" style="@style/Section" android:text="Nesuplanuotas darbas"/>
+                <LinearLayout android:id="@+id/balances" style="@style/Column"/>
+                <TextView style="@style/Section" android:text="Automatinis planavimas"/>
+                <TextView style="@style/Caption" android:text="Planavimo pradžia (Vilniaus laiku)" android:labelFor="@id/start"/>
+                <EditText android:id="@+id/start" style="@style/Field" android:hint="Pradžia (MMMM-mm-ddTvv:mm)" android:text="2026-10-05T18:00" android:inputType="textVisiblePassword"/>
+                <TextView style="@style/Caption" android:text="Laikotarpis dienomis" android:layout_marginTop="8dp" android:labelFor="@id/days"/>
+                <EditText android:id="@+id/days" style="@style/Field" android:hint="Dienų skaičius" android:text="3" android:inputType="number"/>
+                <Button android:id="@+id/plan" style="@style/Action" android:text="Perskaičiuoti"/>
+                <TextView style="@style/Section" android:text="Laisvas laikas"/>
+                <Button android:id="@+id/new_interval" style="@style/Action" android:text="Naujas laisvas laikas"/>
+                <LinearLayout android:id="@+id/interval_list" style="@style/Column"/>
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+    <LinearLayout android:id="@+id/navigation" android:visibility="gone" android:background="#1B1917" android:padding="5dp"
+        android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:id="@+id/tab_tasks" android:text="Užduotys" style="@style/Tab"/>
+        <Button android:id="@+id/tab_agenda" android:text="Darbotvarkė" style="@style/Tab"/>
+    </LinearLayout>
+</LinearLayout>

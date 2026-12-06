@@ -1,0 +1,88 @@
+diff --git a/PsipND2Prototype/src/main/java/lt/dotask/DoTaskApplication.java b/PsipND2Prototype/src/main/java/lt/dotask/DoTaskApplication.java
+index bac51a1..a095781 100644
+--- a/PsipND2Prototype/src/main/java/lt/dotask/DoTaskApplication.java
++++ b/PsipND2Prototype/src/main/java/lt/dotask/DoTaskApplication.java
+@@ -1,10 +1,7 @@
+ package lt.dotask;
+
+-import lt.dotask.domain.SchedulingService;
+-import lt.dotask.domain.TaskComparators;
+ import org.springframework.boot.SpringApplication;
+ import org.springframework.boot.autoconfigure.SpringBootApplication;
+-import org.springframework.context.annotation.Bean;
+
+ /** Paleidžia Spring Boot programą ir sujungia jos dalis. */
+ @SpringBootApplication
+@@ -12,10 +9,4 @@ public class DoTaskApplication {
+     public static void main(String[] args) {
+         SpringApplication.run(DoTaskApplication.class, args);
+     }
+-
+-    @Bean
+-    SchedulingService schedulingService() {
+-        // Čia parenkama visos programos rikiavimo politika, nekeičiant paties algoritmo.
+-        return new SchedulingService(TaskComparators.deadlineFirst());
+-    }
+ }
+diff --git a/PsipND2Prototype/src/main/java/lt/dotask/SchedulingConfiguration.java b/PsipND2Prototype/src/main/java/lt/dotask/SchedulingConfiguration.java
+new file mode 100644
+index 0000000..4ef7986
+--- /dev/null
++++ b/PsipND2Prototype/src/main/java/lt/dotask/SchedulingConfiguration.java
+@@ -0,0 +1,19 @@
++package lt.dotask;
++
++import lt.dotask.domain.SchedulingService;
++import lt.dotask.domain.TaskComparators;
++import org.springframework.beans.factory.annotation.Value;
++import org.springframework.context.annotation.Bean;
++import org.springframework.context.annotation.Configuration;
++
++@Configuration
++public class SchedulingConfiguration {
++    @Bean
++    SchedulingService schedulingService(@Value("${dotask.task-order:deadline}") String order) {
++        return new SchedulingService(switch (order) {
++            case "deadline" -> TaskComparators.deadlineFirst();
++            case "priority" -> TaskComparators.priorityFirst();
++            default -> throw new IllegalArgumentException("Nežinoma užduočių eilė: " + order);
++        });
++    }
++}
+diff --git a/PsipND2Prototype/src/test/java/lt/dotask/SchedulingConfigurationTest.java b/PsipND2Prototype/src/test/java/lt/dotask/SchedulingConfigurationTest.java
+new file mode 100644
+index 0000000..11dbacc
+--- /dev/null
++++ b/PsipND2Prototype/src/test/java/lt/dotask/SchedulingConfigurationTest.java
+@@ -0,0 +1,31 @@
++package lt.dotask;
++
++import lt.dotask.domain.*;
++import org.junit.jupiter.params.ParameterizedTest;
++import org.junit.jupiter.params.provider.CsvSource;
++import org.springframework.boot.test.context.runner.ApplicationContextRunner;
++
++import java.time.Instant;
++import java.util.List;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++class SchedulingConfigurationTest {
++    @ParameterizedTest
++    @CsvSource({"default,1,2", "priority,2,1"})
++    void selectsConfiguredOrder(String policy, long first, long second) {
++        var spring = new ApplicationContextRunner().withUserConfiguration(SchedulingConfiguration.class);
++        if (!policy.equals("default")) spring = spring.withPropertyValues("dotask.task-order=" + policy);
++        var start = Instant.parse("2026-10-05T15:00:00Z");
++        var end = start.plusSeconds(135 * 60);
++        var tasks = List.of(
++                new Task(1, "A", Instant.parse("2026-10-06T18:30:00Z"), Priority.LOW, 60, false),
++                new Task(2, "B", Instant.parse("2026-10-07T18:30:00Z"), Priority.HIGH, 60, false));
++        spring.run(context -> {
++            var result = context.getBean(SchedulingService.class).calculate(tasks,
++                    List.of(new Availability(1, start, end)), start, 3, PlanningSettings.defaults());
++            assertThat(result.sessions()).containsExactly(new Session(first, start, start.plusSeconds(3600)),
++                    new Session(second, start.plusSeconds(75 * 60), end));
++        });
++    }
++}

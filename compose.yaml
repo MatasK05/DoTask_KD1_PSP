@@ -1,0 +1,49 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${DB_NAME:-dotask}
+      POSTGRES_USER: ${DB_USER:-dotask}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Nustatykite DB_PASSWORD}
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    build: ./PsipND3
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-dotask}
+      DB_USER: ${DB_USER:-dotask}
+      DB_PASSWORD: ${DB_PASSWORD:?Nustatykite DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Nustatykite JWT_SECRET}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?Nustatykite DEMO_PASSWORD}
+      DOTASK_TASK_ORDER: ${DOTASK_TASK_ORDER:-deadline}
+    ports:
+      - "127.0.0.1:${API_PORT:-8080}:8080"
+  test-db:
+    image: postgres:17
+    profiles: [test]
+    environment:
+      POSTGRES_DB: dotask_test
+      POSTGRES_USER: dotask_test
+      POSTGRES_PASSWORD: ${TEST_DB_PASSWORD:?Nustatykite TEST_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:${TEST_DB_PORT:-55439}:5432"
+    volumes:
+      - test-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "dotask_test", "-d", "dotask_test"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+volumes:
+  data:
+  test-data:

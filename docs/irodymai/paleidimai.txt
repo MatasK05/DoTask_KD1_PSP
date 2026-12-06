@@ -1,0 +1,38 @@
+II etapas, PostgreSQL, JVM UTC
+[INFO] Tests run: 39, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 37, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-06T11:01:22Z
+
+Rikiavimo pakeitimas atskirai, PostgreSQL
+[INFO] Tests run: 41, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 37, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-06T11:03:12Z
+
+III etapas, PostgreSQL
+[INFO] Tests run: 41, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 40, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-06T11:36:08Z
+
+III etapas, H2
+[INFO] Tests run: 41, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 40, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-06T11:27:26Z
+
+Gradle assembleDebug
+> Task :app:assembleDebug
+BUILD SUCCESSFUL in 4s
+
+Tikri Android valdikliai
+Android užduotis 60 → 135 min., prieinamumas iki 20:00 → 21:00, likutis 0 → 15 → 0, atlikta ir vėl atverta.
+Nepavyko susisiekti su serveriu. Patikrinkite ryšį ir pakartokite veiksmą.
+Priminimo sesija 2026-12-06T13:30 leidimas atmestas → grafikas matomas; suteiktas → vienas pranešimas; pakeitus užduotį atšauktas.
+
+Neprieinama DB atskirame projekte
+DB išjungta: login HTTP 500 be JWT; GET /tasks su galiojančiu JWT HTTP 500 be užduočių.
+
+Dvi tikro konteinerio konfigūracijos
+Compose DOTASK_TASK_ORDER=deadline: A/B; priority: B/A. Abiem 18:00–19:00 ir 19:15–20:15.

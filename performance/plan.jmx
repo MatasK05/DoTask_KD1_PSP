@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
+  <hashTree>
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="DoTask HTTP perskaičiavimas">
+      <elementProp name="TestPlan.user_defined_variables" elementType="Arguments"><collectionProp name="Arguments.arguments"/></elementProp>
+    </TestPlan>
+    <hashTree>
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Penki naudotojai">
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController">
+          <boolProp name="LoopController.continue_forever">false</boolProp><stringProp name="LoopController.loops">20</stringProp>
+        </elementProp>
+        <stringProp name="ThreadGroup.num_threads">5</stringProp><stringProp name="ThreadGroup.ramp_time">1</stringProp>
+      </ThreadGroup>
+      <hashTree>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST /api/plan">
+          <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments"><collectionProp name="Arguments.arguments">
+            <elementProp name="" elementType="HTTPArgument">
+              <boolProp name="HTTPArgument.always_encode">false</boolProp>
+              <stringProp name="Argument.value">{"planningStart":"2026-10-05T18:00","horizonDays":30}</stringProp>
+              <stringProp name="Argument.metadata">=</stringProp>
+            </elementProp>
+          </collectionProp></elementProp>
+          <stringProp name="HTTPSampler.domain">127.0.0.1</stringProp><stringProp name="HTTPSampler.port">${__P(api.port,18085)}</stringProp>
+          <stringProp name="HTTPSampler.protocol">http</stringProp><stringProp name="HTTPSampler.path">/api/plan</stringProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp><boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <stringProp name="HTTPSampler.connect_timeout">5000</stringProp><stringProp name="HTTPSampler.response_timeout">30000</stringProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Srauto paskyra">
+            <stringProp name="scriptLanguage">groovy</stringProp><stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script">vars.put('bearer', props.get('token.' + ctx.getThreadNum()))</stringProp>
+          </JSR223PreProcessor><hashTree/>
+          <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="API antraštės"><collectionProp name="HeaderManager.headers">
+            <elementProp name="" elementType="Header"><stringProp name="Header.name">Authorization</stringProp><stringProp name="Header.value">Bearer ${bearer}</stringProp></elementProp>
+            <elementProp name="" elementType="Header"><stringProp name="Header.name">X-Workspace</stringProp><stringProp name="Header.value">matavimas</stringProp></elementProp>
+            <elementProp name="" elementType="Header"><stringProp name="Header.name">Content-Type</stringProp><stringProp name="Header.value">application/json</stringProp></elementProp>
+          </collectionProp></HeaderManager><hashTree/>
+          <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="Visos sesijos ir 500 likučių">
+            <stringProp name="scriptLanguage">groovy</stringProp><stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script"><![CDATA[
+if (prev.responseCode != '200') { AssertionResult.setFailure(true); return }
+def plan = new groovy.json.JsonSlurper().parse(prev.responseData)
+long base = props.get('base.' + ctx.getThreadNum()).toLong()
+def content = new StringBuilder()
+plan.sessions.each { s -> content.append(s.taskId - base).append(',').append(s.start).append(',').append(s.end).append('\n') }
+plan.unscheduled.each { u -> content.append(u.taskId - base).append(',').append(u.minutes).append('\n') }
+def hash = java.security.MessageDigest.getInstance('SHA-256').digest(content.toString().getBytes('UTF-8')).encodeHex().toString()
+if (hash != props.get('expected') || plan.stale != false || plan.horizonDays != 30 || plan.planningStart != '2026-10-05T15:00:00Z') {
+    AssertionResult.setFailure(true)
+    AssertionResult.setFailureMessage('Išsaugotas grafikas nesutampa su šio naudotojo etalonu')
+}
+]]></stringProp>
+          </JSR223Assertion><hashTree/>
+        </hashTree>
+      </hashTree>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>
